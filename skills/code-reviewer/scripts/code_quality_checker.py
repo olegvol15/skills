@@ -132,8 +132,8 @@ def find_functions(content: str, language: str) -> List[Dict]:
     # Language-specific function patterns
     patterns = {
         "python": r"def\s+(\w+)\s*\(([^)]*)\)",
-        "typescript": r"(?:function\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?\([^)]*\)\s*=>)",
-        "javascript": r"(?:function\s+(\w+)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?\([^)]*\)\s*=>)",
+        "typescript": r"(?:function\s+(\w+)\s*\(([^)]*)\)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?\(([^)]*)\)\s*=>)",
+        "javascript": r"(?:function\s+(\w+)\s*\(([^)]*)\)|(?:const|let|var)\s+(\w+)\s*=\s*(?:async\s+)?\(([^)]*)\)\s*=>)",
         "go": r"func\s+(?:\([^)]+\)\s+)?(\w+)\s*\(([^)]*)\)",
         "swift": r"func\s+(\w+)\s*\(([^)]*)\)",
         "kotlin": r"fun\s+(\w+)\s*\(([^)]*)\)",
@@ -200,7 +200,8 @@ def find_functions(content: str, language: str) -> List[Dict]:
 
     for match in matches:
         name = next((g for g in match.groups() if g), "anonymous")
-        params_str = match.group(2) if len(match.groups()) > 1 and match.group(2) else ""
+        # JS/TS patterns have two alternatives: params in group 2 or group 4
+        params_str = next((match.group(i) for i in (2, 4) if i <= len(match.groups()) and match.group(i)), "")
 
         # Count parameters
         params = [p.strip() for p in params_str.split(",") if p.strip()]

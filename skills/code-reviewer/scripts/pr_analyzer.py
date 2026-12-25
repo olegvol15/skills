@@ -210,7 +210,7 @@ def get_file_diff(repo_path: Path, filepath: str, base: str, head: str) -> str:
         ["git", "diff", f"{base}...{head}", "--", filepath],
         repo_path
     )
-    if not success:
+    if not success or not output:
         success, output = run_git_command(
             ["git", "diff", "--cached", "--", filepath],
             repo_path
