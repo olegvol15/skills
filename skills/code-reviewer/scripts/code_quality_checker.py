@@ -302,8 +302,8 @@ def find_classes(content: str, language: str) -> List[Dict]:
                 r"\w+\s*\([^)]*\)\s*\{"
             ),
             "cpp": (
-                r"^(?:static\s+|inline\s+|virtual\s+|explicit\s+|"
-                r"constexpr\s+)*(?:[\w:\*<>&,\s]+\s+\**)+"
+                r"^\s*(?:static\s+|inline\s+|virtual\s+|explicit\s+|"
+                r"constexpr\s+)*(?:[\w:\*<>&,]+\s+\**)+"
                 r"(?!(?:if|while|for|switch|return|sizeof)\b)"
                 r"\w+(?:::\w+)?\s*\([^)]*\)"
             ),
@@ -323,7 +323,7 @@ def find_classes(content: str, language: str) -> List[Dict]:
             ),
         }
         method_pattern = method_patterns.get(language, method_patterns["python"])
-        methods = len(re.findall(method_pattern, class_body))
+        methods = len(re.findall(method_pattern, class_body, re.MULTILINE))
 
         classes.append({
             "name": name,
