@@ -88,6 +88,33 @@ def run_quality_checker(repo_path: Path) -> Dict:
         return {"status": "error", "message": str(e)}
 
 
+def normalize_quality(quality_analysis: Dict) -> List[Dict]:
+    """The quality checker reports smells and SOLID violations per file; flatten them into issues."""
+    if "issues" in quality_analysis:
+        return quality_analysis["issues"]
+    issues = []
+    for f in quality_analysis.get("files", []):
+        for item in f.get("smells", []) + f.get("solid_violations", []):
+            issues.append({
+                "severity": item.get("severity", "medium"),
+                "type": item.get("type") or item.get("principle", "unknown"),
+                "message": item.get("message", ""),
+                "file": f.get("file", ""),
+                "line": item.get("line", 0),
+            })
+    return issues
+
+
+def analysis_failures(pr_analysis: Dict, quality_analysis: Dict) -> List[str]:
+    """Why an analysis produced no usable result; empty when both ran."""
+    failures = []
+    if pr_analysis.get("status") not in ("analyzed", "no_changes"):
+        failures.append("PR analysis: " + str(pr_analysis.get("message") or pr_analysis.get("error") or "no result"))
+    if "issues" not in quality_analysis and "files" not in quality_analysis:
+        failures.append("quality analysis: " + str(quality_analysis.get("message") or quality_analysis.get("error") or "no result"))
+    return failures
+
+
 def calculate_review_score(pr_analysis: Dict, quality_analysis: Dict) -> int:
     """Calculate overall review score (0-100)."""
     score = 100
@@ -373,6 +400,9 @@ def generate_report(
     if quality_analysis is None:
         quality_analysis = run_quality_checker(repo_path)
 
+    failures = analysis_failures(pr_analysis, quality_analysis)
+    quality_analysis = {**quality_analysis, "issues": normalize_quality(quality_analysis)}
+
     # Generate findings
     findings = generate_findings_list(pr_analysis, quality_analysis)
 
@@ -391,6 +421,8 @@ def generate_report(
         issue_counts["critical"],
         issue_counts["high"]
     )
+    if failures:
+        verdict, rationale = "unavailable", "Analysis failed, no verdict: " + "; ".join(failures)
 
     # Generate action items
     action_items = generate_action_items(findings)
