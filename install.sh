@@ -116,9 +116,6 @@ for agent in $AGENTS; do
       problems=$((problems + 1))
       continue
     fi
-    if [[ -d $dst && ! -L $dst ]] && rmdir "$dst" 2>/dev/null; then
-      say "removed empty $(short "$dst")"
-    fi
     if [[ -e $dst || -L $dst ]]; then
       warn "$(short "$dst") exists and isn't ours, skipped"
       problems=$((problems + 1))
