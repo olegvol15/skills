@@ -166,7 +166,7 @@ def find_functions(content: str, language: str) -> List[Dict]:
         "cpp": (
             r"^(?:static\s+|inline\s+|extern\s+|const\s+|virtual\s+|"
             r"explicit\s+|constexpr\s+|noexcept\s+)*"
-            r"(?:[\w:\*<>&,\s]+\s+\**)+"
+            r"(?:[\w:\*<>&,]+\s+\**)+"
             r"(?!(?:if|while|for|switch|return|sizeof)\b)"
             r"(\w+)(?:::\w+)?\s*\(([^)]*)\)\s*(?:const\s*)?"
             r"(?:noexcept\s*)?(?:override\s*)?(?:final\s*)?\{"
@@ -211,7 +211,7 @@ def find_functions(content: str, language: str) -> List[Dict]:
         start_pos = match.end()
         remaining = content[start_pos:]
 
-        next_func = re.search(pattern, remaining)
+        next_func = re.search(pattern, remaining, re.MULTILINE)
         if next_func:
             func_body = remaining[:next_func.start()]
         else:

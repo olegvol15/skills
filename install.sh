@@ -33,6 +33,7 @@ target_dir() {
 say() { printf '%s\n' "$*"; }
 warn() { printf 'skills: %s\n' "$*" >&2; }
 short() { printf '%s' "${1/#$HOME/~}"; }
+try() { "$@" || { problems=$((problems + 1)); return 1; }; }
 
 # The agents a skill is for: metadata.agents in its frontmatter, else all.
 skill_agents() {
@@ -90,14 +91,14 @@ for agent in $AGENTS; do
       name="$(basename "$link")"
       case $MODE in
       --list) say "$link -> $(readlink "$link")" ;;
-      --uninstall) rm "$link" && say "removed $(short "$link")" ;;
+      --uninstall) try rm "$link" && say "removed $(short "$link")" ;;
       *)
         if ! wanted "$agent" "$name" || [[ $(readlink "$link") != "$SKILLS/$name" ]]; then
           if [[ $MODE == --check ]]; then
             say "extra: $(short "$link")"
             problems=$((problems + 1))
           else
-            rm "$link" && say "removed $(short "$link")"
+            try rm "$link" && say "removed $(short "$link")"
           fi
         fi
         ;;
@@ -121,7 +122,7 @@ for agent in $AGENTS; do
       problems=$((problems + 1))
       continue
     fi
-    mkdir -p "$dir" && ln -s "$SKILLS/$name" "$dst" && say "linked $(short "$dst")"
+    try mkdir -p "$dir" && try ln -s "$SKILLS/$name" "$dst" && say "linked $(short "$dst")"
   done
 done
 
