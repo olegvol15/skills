@@ -1,0 +1,5 @@
+interface:
+  display_name: "Ultracave"
+  short_description: "Caveman voice at maximum compression"
+policy:
+  allow_implicit_invocation: false
