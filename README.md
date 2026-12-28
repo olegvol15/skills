@@ -41,6 +41,7 @@ them into `dist/`).
 | Skill | What it does | Agents | Web/desktop zip |
 |---|---|---|---|
 | `address-review` | Triage a PR's review comments, fix the valid ones, reply and resolve | all | no (needs `gh`) |
+| `caveman` | Terse caveman voice: answer first, no filler, every fact kept, until you say stop | all | yes |
 | `code-reviewer` | Code review with checklists and analysis scripts | all | yes |
 | `commit` | A Conventional Commits commit, following the repo's own rules | all | yes |
 | `dependabot-review` | Review a dependency-update PR and recommend merge or hold | all | no (needs `gh`) |
@@ -56,6 +57,7 @@ them into `dist/`).
 | `ship` | Branch, check, commit, push, PR, and clean up after the merge | all | no (needs `gh`) |
 | `short` | Answers in at most 3 lines | all | yes |
 | `status` | Where a project stands: releases, open PRs, local work, next step | all | no (needs `gh`) |
+| `ultracave` | Caveman at maximum compression; only when you invoke it | all | yes |
 | `unit-test-gen` | A test suite for a function or component | all | yes |
 
 Some skills come from other projects; see [THIRD_PARTY.md](THIRD_PARTY.md) for sources and
